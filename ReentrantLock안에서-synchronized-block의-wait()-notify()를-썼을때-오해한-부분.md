@@ -101,3 +101,10 @@ public class Main2 {
     }
 }
 
+
+위 코드에서 wait() 호출한 스레드의 락이 해제 되지 않아서 ReentrantLock과 상호작용으로 인해
+notify()를 호출해도 영향이 없는줄 알았으나 자세히 살펴보니
+
+condition.await();를 호출한 스레드에서 대기하고 있다가 SignalThread에서 lock.unlock()을 호출해야 
+이어서 코드를 수행하는데 SignalThread의 sharedClass.remove()에서 이미 notifyAll()를 호출 하기 때문에
+WaitThread에서 깨어난 후 add()를 하게되면 대기상태에 빠지게 된다.
