@@ -26,16 +26,16 @@ public class Main2 {
         public ReentrantLock lock = new ReentrantLock();
         public Condition condition = lock.newCondition();
 
-        public synchronized void add() throws InterruptedException {
-            System.out.println("add 1111 ");
+        public synchronized void customWait() throws InterruptedException {
+            System.out.println("customWait wait() before!!! ");
             wait();
-            System.out.println("add 2222 ");
+            System.out.println("customWait wait() after!!! ");
         }
 
-        public synchronized void remove(){
-            System.out.println("remove 1111 ");
+        public synchronized void customNotifyAll(){
+            System.out.println("customNotifyAll notifyAll() before!!! ");
             notifyAll();
-            System.out.println("remove 2222 ");
+            System.out.println("customNotifyAll notifyAll() after!!! ");
         }
     }
 
@@ -58,7 +58,7 @@ public class Main2 {
                 while(sharedClass.loginId == null){
                     System.out.println("신호 대기 상태 진입 전 " + this.getName());
                     condition.await();
-                    sharedClass.add();
+                    sharedClass.customWait();
 
                     System.out.println("Thread Sleep " + this.getName());
                     Thread.sleep(2000);
@@ -89,17 +89,19 @@ public class Main2 {
         public void run() {
             lock.lock();
             try{
-                System.out.println("fkfkfkfkfkfk");
-                sharedClass.loginId = "hihi";
+                System.out.println("signalAll() before!!!");
+                sharedClass.loginId = "loginId";
                 condition.signalAll();
-                sharedClass.remove();
-                System.out.println("signal() 호출!!!");
+                sharedClass.customNotifyAll();
+
+                System.out.println("signalAll() after!!!");
             } finally {
                 lock.unlock();
             }
         }
     }
 }
+
 
 
 위 코드에서 wait() 호출한 스레드의 락이 해제 되지 않아서 ReentrantLock과 상호작용으로 인해
